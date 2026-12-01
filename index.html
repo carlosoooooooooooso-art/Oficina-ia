@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101522">
+<title>Oficina IA</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#192235;--panel2:#222e45;--text:#eef3ff;--muted:#aab6cc;--accent:#8b9cff;--line:#34415a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:18px 16px;background:#151e30;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+h2{font-size:16px;margin:0 0 10px}
+button,.filelabel{background:var(--accent);color:#11182a;border:0;border-radius:11px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary,.filelabel.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+input,textarea{width:100%;background:#0f1727;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+#files{display:grid;gap:7px;margin-top:10px}
+.file{padding:9px 10px;border-radius:10px;background:#111a2b;border:1px solid var(--line);overflow-wrap:anywhere}
+.file b{font-size:13px}.file span{display:block;color:var(--muted);font-size:11px}
+#messages{display:grid;gap:8px;max-height:300px;overflow:auto;margin:10px 0}
+.msg{padding:10px 12px;border-radius:12px;background:#111a2b;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{background:#263454}.warning{border-left:3px solid #e4b45f;padding:10px;background:#292516;border-radius:8px;color:#f5dfae;font-size:12px;line-height:1.5}
+footer{padding:16px;text-align:center;color:var(--muted);font-size:11px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>Oficina IA</h1><p>Seu espaço local para organizar e preparar projetos HTML</p></header>
+<main>
+<section class="card">
+<h2>1. Alimentar com arquivos</h2>
+<p class="small">Adicione HTML, JS, CSS, TXT, JSON ou ZIP. Os arquivos selecionados ficam disponíveis nesta sessão para consulta e preparação.</p>
+<div class="row">
+<label class="filelabel" for="picker">Adicionar arquivos</label>
+<input id="picker" class="hidden" type="file" multiple accept=".html,.htm,.js,.mjs,.css,.txt,.md,.json,.xml,.csv,.zip,.png,.jpg,.jpeg,.webp">
+<button class="secondary" id="clearFiles">Limpar lista</button>
+</div>
+<div id="files"><p class="small">Nenhum arquivo adicionado.</p></div>
+</section>
+<section class="card">
+<h2>2. Explique o que deseja fazer</h2>
+<textarea id="request" placeholder="Ex.: Ao abrir a sala dos cogumelos a tela fica preta. Analise os arquivos, encontre a causa e proponha uma correção sem alterar as outras salas."></textarea>
+<div class="row" style="margin-top:10px">
+<button id="analyze">Preparar análise</button>
+<button class="secondary" id="export">Baixar arquivos selecionados</button>
+</div>
+</section>
+<section class="card">
+<h2>3. Conversa e análise</h2>
+<div id="messages"><div class="msg">Olá! Adicione os arquivos do projeto e descreva o problema. Esta versão prepara e organiza os arquivos, mas ainda não contém um modelo de IA integrado.</div></div>
+<div class="warning"><b>Importante:</b> esta é a base inicial da Oficina, não uma IA programadora pronta. Para entender pedidos em linguagem natural e corrigir código automaticamente, ainda será necessário integrar e testar um modelo local compatível com a memória do Redmi A2 (3 GB).</div>
+</section>
+<section class="card">
+<h2>4. Informações do aparelho</h2>
+<p class="small" id="device">Verificando navegador…</p>
+<p class="small">Os arquivos não são enviados para nenhum servidor por esta página. O acesso aos arquivos depende das permissões e do seletor do Android.</p>
+</section>
+</main>
+<footer>Oficina IA • versão inicial de interface</footer>
+<script>
+const picker=document.getElementById('picker'), files=[], fileBox=document.getElementById('files'), messages=document.getElementById('messages');
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function renderFiles(){
+ fileBox.innerHTML='';
+ if(!files.length){fileBox.innerHTML='<p class="small">Nenhum arquivo adicionado.</p>';return;}
+ files.forEach((f,i)=>{const d=document.createElement('div');d.className='file';d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=f.name;d.querySelector('span').textContent=fmt(f.size)+' • '+f.type;fileBox.appendChild(d);});
+}
+picker.addEventListener('change',e=>{for(const f of e.target.files){if(!files.some(x=>x.name===f.name&&x.size===f.size))files.push(f);}renderFiles();picker.value='';});
+document.getElementById('clearFiles').onclick=()=>{files.length=0;renderFiles();};
+function addMsg(text,who='assistant'){const d=document.createElement('div');d.className='msg '+(who==='user'?'user':'');d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;}
+document.getElementById('analyze').onclick=async()=>{
+ const q=document.getElementById('request').value.trim();
+ if(!q){addMsg('Escreva o que você quer que seja analisado.');return;}
+ addMsg(q,'user');
+ if(!files.length){addMsg('Adicione pelo menos um arquivo do projeto antes de preparar a análise.');return;}
+ addMsg('Arquivos anexados: '+files.map(f=>f.name+' ('+fmt(f.size)+')').join(', ')+'.\\n\\nPedido registrado: '+q+'\\n\\nEsta versão ainda não possui o modelo de linguagem integrado, então não consegue diagnosticar nem corrigir o código automaticamente. O próximo passo técnico é integrar um modelo local compatível e testar o consumo de RAM no seu Redmi A2.','assistant');
+};
+document.getElementById('export').onclick=async()=>{
+ if(!files.length){addMsg('Nenhum arquivo para baixar.');return;}
+ if(files.length===1){const f=files[0],url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return;}
+ addMsg('Para exportar vários arquivos juntos, esta versão ainda precisa de um empacotador ZIP integrado. Os originais continuam no seletor de arquivos desta sessão.');
+};
+document.getElementById('device').textContent='Navegador: '+navigator.userAgent+' | Memória estimada pelo navegador: '+(navigator.deviceMemory||'não informada')+' GB (quando suportado).';
+</script>
+</body>
+</html>

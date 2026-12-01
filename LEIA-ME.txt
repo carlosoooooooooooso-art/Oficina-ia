@@ -1,0 +1,19 @@
+# Oficina IA — início do projeto
+
+Esta pasta contém a primeira interface HTML da Oficina IA.
+
+## O que já faz
+- Abre no navegador Android.
+- Permite selecionar múltiplos arquivos de projeto.
+- Lista nome e tamanho dos arquivos.
+- Recebe pedidos em português e mantém o pedido na interface.
+- Não envia os arquivos para servidores.
+
+## O que ainda NÃO faz
+Esta versão ainda não contém um modelo de linguagem. Portanto, ainda não entende semanticamente o código, não diagnostica bugs e não corrige o jogo automaticamente. A interface não deve ser apresentada como IA pronta.
+
+## Próxima etapa técnica
+Integrar um motor Android nativo (por exemplo, llama.cpp) e um modelo GGUF pequeno, depois medir o uso real de RAM no Redmi A2 de 3 GB. A interface HTML deverá comunicar-se com o motor por uma ponte Android segura. A compilação do APK exige um projeto Android nativo; converter somente `index.html` em APK cria apenas uma WebView e não inclui o cérebro da IA.
+
+## Limites
+Não existe tamanho literalmente ilimitado. A leitura pode ser feita em partes, mas memória, armazenamento, limites do Android e capacidade do modelo continuam valendo.
